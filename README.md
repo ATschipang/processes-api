@@ -111,25 +111,28 @@ pip install .
 
 The application is packaged as an executable `app.py` script. Configuration is based on the following environment variables which should be set accordingly prior to starting:
 
-| name                           | description                                                     |
-|--------------------------------|-----------------------------------------------------------------|
-| KC_CLIENT_ID                   | Identifier of pygeopai client in Keycloak                       |
-| KC_CLIENT_SECRET               | Secret of pygeopai client in Keycloak                           |
-| KC_TARGET_CLIENT_ID            | Identifier of Data Management API client in Keycloak            |
+| name                           | description                                                                                                                 |
+|--------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| KC_CLIENT_ID                   | Identifier of pygeopai client in Keycloak                                                                                   |
+| KC_CLIENT_SECRET               | Secret of pygeopai client in Keycloak                                                                                       |
+| KC_TARGET_CLIENT_ID            | Identifier of Data Management API client in Keycloak                                                                        |
 | KC_OFFLINE_CLIENT_ID           | Client the user's offline token is bound to (frontend/web client); used to refresh stored offline tokens for scheduled runs |
-| KC_OFFLINE_CLIENT_SECRET       | Secret for `KC_OFFLINE_CLIENT_ID` (leave empty for a public client) |
-| KC_ADMIN_CLIENT_ID             | Service account used by the offline-token bootstrap to impersonate users (needs the realm-management `impersonation` role) |
-| KC_ADMIN_CLIENT_SECRET         | Secret for `KC_ADMIN_CLIENT_ID`                                 |
-| KC_OFFLINE_REDIRECT_URI        | A redirect URI registered on `KC_OFFLINE_CLIENT_ID` (used by the bootstrap auth-code flow) |
-| OFFLINE_TOKEN_REFRESH_ENABLED  | Enable the cron that refreshes stored offline tokens (default True) |
-| OFFLINE_TOKEN_REFRESH_CRON     | Cron for the refresh job; must be shorter than Keycloak's `offlineSessionIdleTimeout` (default `0 3 * * *`) |
-| KC_HOSTNAME                    | Hostname of Keycloak Server (e.g. `keycloak:8080`)              |
-| KC_HOSTNAME_PATH               | Subpath of Keycloak Hostname (e.g. `/keycloak`)                 |
-| KC_URL_PROTOCOL                | Whether to use 'http' (only for development purpose) or 'https' |
-| KC_REALM_NAME                  | Name of the Keycloak realm                                      |
-| KOMMONITOR_DATA_MANAGEMENT_URL | URL of the KomMonitor Data Management API                       |
-| PROCESS_RESULTS_DIR            | Directory to store process results                              |
-| PREFECT_API_URL                | URL of the Prefect server                                       |
+| KC_OFFLINE_CLIENT_SECRET       | Secret for `KC_OFFLINE_CLIENT_ID` (leave empty for a public client)                                                         |
+| KC_ADMIN_CLIENT_ID             | Service account used by the offline-token bootstrap to impersonate users (needs the realm-management `impersonation` role)  |
+| KC_ADMIN_CLIENT_SECRET         | Secret for `KC_ADMIN_CLIENT_ID`                                                                                             |
+| KC_OFFLINE_REDIRECT_URI        | A redirect URI registered on `KC_OFFLINE_CLIENT_ID` (used by the bootstrap auth-code flow)                                  |
+| OFFLINE_TOKEN_REFRESH_ENABLED  | Enable the cron that refreshes stored offline tokens (default True)                                                         |
+| OFFLINE_TOKEN_REFRESH_CRON     | Cron for the refresh job; must be shorter than Keycloak's `offlineSessionIdleTimeout` (default `0 3 * * *`)                 |
+| KC_HOSTNAME                    | Hostname of Keycloak Server (e.g. `keycloak:8080`)                                                                          |
+| KC_HOSTNAME_PATH               | Subpath of Keycloak Hostname (e.g. `/keycloak`)                                                                             |
+| KC_URL_PROTOCOL                | Whether to use 'http' (only for development purpose) or 'https'                                                             |
+| KC_REALM_NAME                  | Name of the Keycloak realm                                                                                                  |
+| KOMMONITOR_DATA_MANAGEMENT_URL | URL of the KomMonitor Data Management API                                                                                   |
+| PROCESS_RESULTS_DIR            | Directory to store process results                                                                                          |
+| PREFECT_API_URL                | URL of the Prefect server                                                                                                   |
+| ALLOWED_ROLES                  | KomMonitor roles that are allowed to access processes-api endpoints                                                         | 
+| ADMIN_ROLE                     | string name of the KomMonitor superuser (e.g. 'kommonitor-creator')                                                         |
+
 
 After these variables are set run the app via
 ```commandline
@@ -261,6 +264,38 @@ set by `OFFLINE_TOKEN_REFRESH_CRON` (must be shorter than the idle timeout). It 
 when `OFFLINE_TOKEN_REFRESH_ENABLED` is true. A token that can no longer be refreshed is logged as
 needing re-authorization.
 
+#### Transfer Schedule Ownership (`PATCH /schedules/{schedule_id}/ownership`)
+
+Transfers the ownership (`user_id`) of an existing scheduled process to another user. Only users with the administrator role are permitted to perform this operation.
+
+*Endpoint*
+```http
+PATCH /schedules/{schedule_id}/ownership
+```
+
+*Headers*
+* `Authorization: Bearer <access_token>` (requires administrator privileges)
+* `Content-Type: application/json`
+
+*Request Body*
+```json
+{
+  "user_id": "<target-keycloak-user-id>"
+}
+```
+
+*Example Response (`200 OK`)*
+```json
+{
+  "scheduleID": "b9d47665-8c43-4f98-8e9f-c73c4787bd79",
+  "previous_owner_id": "previous-user-id",
+  "user_id": "target-keycloak-user-id",
+  "status": "UPDATED"
+}
+```
+
+
+#### Starting prefect server
 To start Prefect, run the command listed below in your virtual Python environment:
 ```commandline
 prefect server start

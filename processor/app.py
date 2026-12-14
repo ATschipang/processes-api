@@ -155,6 +155,11 @@ def set_offline_token(schedule_id):
                               schedule_id)
 
 
+@APP.patch('/schedules/<schedule_id>/ownership', endpoint=API_SET_OWNERSHIP)
+@require_oauth()
+def set_ownership(schedule_id):
+    return flask_app.execute_from_flask(km_processes.set_ownership, request, schedule_id)
+
 @APP.get('/jobs')
 @APP.route('/jobs/<job_id>',
            methods=['GET', 'DELETE'],

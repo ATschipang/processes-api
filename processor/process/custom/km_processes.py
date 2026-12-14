@@ -1,3 +1,4 @@
+from amplitude.http_client import HttpStatus
 from authlib.oauth2.rfc6750 import InsufficientScopeError
 from pygeoapi.api import (
     SYSTEM_LOCALE, apply_gzip
@@ -26,6 +27,9 @@ from pygeoapi_prefect.schemas import (
 )
 from pygeoapi_prefect.process.base import ScheduleNotFoundError
 from pygeoapi_prefect.manager import _get_prefect_deployment
+from prefect.client.orchestration import get_client
+from prefect.client.schemas.actions import DeploymentUpdate
+
 from flask import send_from_directory, Response, Request, g, request as flask_request
 import anyio
 
@@ -48,6 +52,7 @@ if __name__ != '__main__':
         logger.handlers = gunicorn_logger.handlers
         logger.setLevel(gunicorn_logger.level)
 
+ADMIN_ROLE = os.getenv('ADMIN_ROLE', 'kommonitor-creator')
 
 def execute_from_flask_custom(api_function, request: Request, *args,
                        skip_valid_check=False) -> Response:
@@ -496,6 +501,67 @@ def execute_schedule(api: API, request: APIRequest, schedule_id) -> Tuple[dict, 
     logger.info(response)
     # TODO: this response does not have any headers
     return {}, http_status, to_json(response, api.pretty_print)
+
+async def _update_deployment_owner(deployment_id, parameters: dict) -> None:
+    async with get_client() as client:
+        await client.update_deployment(
+            deployment_id=deployment_id,
+            deployment=DeploymentUpdate(parameters=parameters)
+        )
+
+def set_ownership(api: API, request: APIRequest, schedule_id) -> Tuple[dict, int, str]:
+    headers = request.get_response_headers(SYSTEM_LOCALE, **api.api_headers)
+
+    # 1. Verify the schedule exists and fetch its owner (stored user_id) from the deployment.
+    deploy_name = api.manager._schedule_id_to_deploy_name(schedule_id)
+    try:
+        deploy_details = anyio.run(_get_prefect_deployment, deploy_name)
+    except Exception as err:
+        logger.error(f"Could not fetch deployment for schedule {schedule_id}: {err}")
+        deploy_details = None
+    if not deploy_details:
+        return api.get_exception(
+            HTTPStatus.NOT_FOUND, headers, request.format, 'NoSuchSchedule', schedule_id)
+
+    deployment = deploy_details[0]
+    try:
+        owner_id = deployment.parameters['execution_request']['properties']['user_id']
+    except (KeyError, TypeError):
+        owner_id = None
+
+    # 2. Check permissions
+    current_user_roles = g.get('roles') or []
+    if ADMIN_ROLE not in current_user_roles:
+        return api.get_exception(
+            HTTPStatus.FORBIDDEN, headers, request.format,
+            'Forbidden', 'You are not allowed to change ownership of this schedule.')
+
+    # 3. Read new user_id from request body
+    try:
+
+        body = json.loads(request.data.decode()) if request.data else {}
+        new_user_id = body['user_id']
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError, UnicodeDecodeError):
+        return api.get_exception(
+            HTTPStatus.BAD_REQUEST, headers, request.format,
+            'MissingParameterValue', "Missing or invalid 'user_id' in request body.")
+
+    # 4. Update user_id in Prefect deployment
+    try:
+        deployment.parameters['execution_request']['properties']['user_id'] = new_user_id
+        anyio.run(_update_deployment_owner, deployment.id, deployment.parameters)
+    except Exception as err:
+        logger.error(f"Failed to update owner for schedule {schedule_id}: {err}")
+        return api.get_exception(
+            HTTPStatus.INTERNAL_SERVER_ERROR, headers, request.format, 'InternalError', schedule_id)
+
+    response = {
+        "scheduleID": schedule_id,
+        "previous_owner_id": owner_id,
+        "user_id": new_user_id,
+        "status": "UPDATED"
+    }
+    return headers, HTTPStatus.OK, to_json(response, api.pretty_print)
 
 
 def download_file(api: API, request: APIRequest, job_id, resultdir):
