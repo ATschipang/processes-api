@@ -11,8 +11,13 @@ Exit code 0 = offline token confirmed; non-zero = not feasible as configured (se
 """
 import os
 import sys
+from pathlib import Path
+from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=env_path)
 
 import requests
 from offline_token_mint import (

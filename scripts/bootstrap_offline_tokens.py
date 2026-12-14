@@ -16,6 +16,12 @@ import argparse
 import asyncio
 import os
 import sys
+from pathlib import Path
+from dotenv import load_dotenv
+
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=env_path)
+
 
 # Make `offline_token_mint` (this dir) and `process.base` (../processor) importable.
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))

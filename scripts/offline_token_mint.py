@@ -36,7 +36,6 @@ TOKEN_ENDPOINT = f"{KC_URL}/realms/{KC_REALM_NAME}/protocol/openid-connect/token
 AUTH_ENDPOINT = f"{KC_URL}/realms/{KC_REALM_NAME}/protocol/openid-connect/auth"
 IMPERSONATION_ENDPOINT = f"{KC_URL}/admin/realms/{KC_REALM_NAME}/users/{{user_id}}/impersonation"
 
-
 class MintError(RuntimeError):
     """Raised when an offline token could not be minted for a user."""
 
