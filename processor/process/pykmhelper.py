@@ -2451,32 +2451,27 @@ API_HELPER_METHODS_STATISTICAL_OPERATIONS
 
 
 def convertPropertyArrayToNumberArray(propertyArray, ignore_nan = False):
-    """Takes a property array of arbitrary input objects and returns a valueArray of numeric values which have been converted to a number by. 
-    Any property value of the input array, whose conversion results in NaN using the check 'math.isnan(value)' or is boolean will be completely removed from the array
-    Thus the resulting array may have fewer entries than the original array.
+    """Convert numeric properties, excluding booleans and nonnumeric values.
+
+    By default invalid/NoData entries are removed for population statistics.
+    With ignore_nan=True every input position is retained; invalid/NoData
+    entries become NaN for positional normalization and nan-aware statistics.
 
     Args:
-        propertyArray (Array<any>): an array of arbitrary values (i.e. String, Float, Bool, ...)
+        propertyArray (Array<any>): an array of arbitrary property values
+        ignore_nan (bool): retain invalid entries as NaN instead of removing them
 
     Returns:
-        Array<Float>: returns the array of all values that were successfully converted to a number. responseArray.length may be smaller than inputArray.length, if inputArray contains boolean items or items whose Number-conversion result in NaN
+        Array<Float>: converted values, with positions preserved when ignore_nan=True
     """
     numericArray = []
-    
-    if ignore_nan == False:
-
-        for value in propertyArray:
-            try:
-                numericArray.append(float(value))
-            except:
-                throwError(str(value) + " is not convertible to float!")
-                
-    elif ignore_nan == True:
-        for value in propertyArray:
-            if isNoDataValue(value):
-                numericArray.append(numpy.nan)
-            else:
-                numericArray.append(float(value))
+    for value in propertyArray:
+        try:
+            number = numpy.nan if isinstance(value, (bool, numpy.bool_)) else float(value)
+        except (TypeError, ValueError, OverflowError):
+            number = numpy.nan
+        if ignore_nan or not math.isnan(number):
+            numericArray.append(number)
             
     return numericArray
 
@@ -2532,6 +2527,9 @@ def covariance(populationArray_A, populationArray_B):
     try:
         valueArray_A = convertPropertyArrayToNumberArray(populationArray_A)
         valueArray_B = convertPropertyArrayToNumberArray(populationArray_B)
+        # Independently compacting paired arrays could join unrelated positions.
+        if len(valueArray_A) != len(populationArray_A) or len(valueArray_B) != len(populationArray_B):
+            throwError("Cannot compute covariance with nonnumeric or NoData pairs!")
         return numpy.cov(valueArray_A, valueArray_B)[0, 1]
     except ValueError:
         throwError("The submitted Arrays are not the same length, cannot compute a covariance!")
@@ -3475,10 +3473,11 @@ def computeLinearRegressionSlope(indicatorValueArray, daysArray):
         log("Error during Pearson Correlation. Lengths of input arrays are not equal.")
         return None
     
+    original_length = len(indicatorValueArray)
     indicatorValueArray = convertPropertyArrayToNumberArray(indicatorValueArray)
     daysArray = convertPropertyArrayToNumberArray(daysArray)
 
-    if not len(indicatorValueArray) == len(daysArray):
+    if len(indicatorValueArray) != original_length or len(daysArray) != original_length:
         log("Error during Pearson Correlation. Input array(s) contain non numeric values.")
         return None
     
