@@ -20,9 +20,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from openapi_client.models.abstract_classification_mapping_type import AbstractClassificationMappingType
 from openapi_client.models.common_metadata_type import CommonMetadataType
 from openapi_client.models.creation_type_enum import CreationTypeEnum
-from openapi_client.models.default_classification_mapping_type import DefaultClassificationMappingType
 from openapi_client.models.indicator_post_input_type_refrences_to_georesources import IndicatorPOSTInputTypeRefrencesToGeoresources
 from openapi_client.models.indicator_post_input_type_refrences_to_other_indicators import IndicatorPOSTInputTypeRefrencesToOtherIndicators
 from openapi_client.models.indicator_type_enum import IndicatorTypeEnum
@@ -34,11 +34,11 @@ class IndicatorMetadataPATCHInputType(BaseModel):
     """
     IndicatorMetadataPATCHInputType
     """ # noqa: E501
-    abbreviation: StrictStr = Field(description="abbreviated mark of the indicator")
+    abbreviation: Optional[StrictStr] = Field(default=None, description="abbreviated mark of the indicator")
     characteristic_value: Optional[StrictStr] = Field(default=None, description="the distuingishing characteristic value of the indicator", alias="characteristicValue")
     creation_type: Optional[CreationTypeEnum] = Field(default=None, alias="creationType")
     dataset_name: Optional[StrictStr] = Field(default=None, description="the meaningful name of the indicator", alias="datasetName")
-    default_classification_mapping: Optional[DefaultClassificationMappingType] = Field(default=None, alias="defaultClassificationMapping")
+    default_classification_mapping: Optional[AbstractClassificationMappingType] = Field(default=None, alias="defaultClassificationMapping")
     regional_reference_values: Optional[List[RegionalReferenceValueType]] = Field(default=None, description="list of optional regional reference values (i.e. regional sum, average, spatiallyUnassignable)", alias="regionalReferenceValues")
     display_order: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="an order number to control display order in clients", alias="displayOrder")
     indicator_type: Optional[IndicatorTypeEnum] = Field(default=None, alias="indicatorType")
@@ -138,7 +138,7 @@ class IndicatorMetadataPATCHInputType(BaseModel):
             "characteristicValue": obj.get("characteristicValue"),
             "creationType": obj.get("creationType"),
             "datasetName": obj.get("datasetName"),
-            "defaultClassificationMapping": DefaultClassificationMappingType.from_dict(obj["defaultClassificationMapping"]) if obj.get("defaultClassificationMapping") is not None else None,
+            "defaultClassificationMapping": AbstractClassificationMappingType.from_dict(obj["defaultClassificationMapping"]) if obj.get("defaultClassificationMapping") is not None else None,
             "regionalReferenceValues": [RegionalReferenceValueType.from_dict(_item) for _item in obj["regionalReferenceValues"]] if obj.get("regionalReferenceValues") is not None else None,
             "displayOrder": obj.get("displayOrder"),
             "indicatorType": obj.get("indicatorType"),

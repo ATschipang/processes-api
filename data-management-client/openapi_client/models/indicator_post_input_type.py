@@ -20,9 +20,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from openapi_client.models.abstract_classification_mapping_type import AbstractClassificationMappingType
 from openapi_client.models.common_metadata_type import CommonMetadataType
 from openapi_client.models.creation_type_enum import CreationTypeEnum
-from openapi_client.models.default_classification_mapping_type import DefaultClassificationMappingType
 from openapi_client.models.indicator_post_input_type_refrences_to_georesources import IndicatorPOSTInputTypeRefrencesToGeoresources
 from openapi_client.models.indicator_post_input_type_refrences_to_other_indicators import IndicatorPOSTInputTypeRefrencesToOtherIndicators
 from openapi_client.models.indicator_type_enum import IndicatorTypeEnum
@@ -35,10 +35,10 @@ class IndicatorPOSTInputType(BaseModel):
     """ # noqa: E501
     abbreviation: Optional[StrictStr] = Field(default=None, description="abbreviated mark of the indicator")
     permissions: List[StrictStr] = Field(description="list of permissions on this entity")
-    characteristic_value: StrictStr = Field(description="the distuingishing characteristic value of the indicator", alias="characteristicValue")
+    characteristic_value: Optional[StrictStr] = Field(default=None, description="the distuingishing characteristic value of the indicator", alias="characteristicValue")
     creation_type: CreationTypeEnum = Field(alias="creationType")
     dataset_name: StrictStr = Field(description="the meaningful name of the indicator", alias="datasetName")
-    default_classification_mapping: DefaultClassificationMappingType = Field(alias="defaultClassificationMapping")
+    default_classification_mapping: AbstractClassificationMappingType = Field(alias="defaultClassificationMapping")
     display_order: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="an order number to control display order in clients", alias="displayOrder")
     indicator_type: Optional[IndicatorTypeEnum] = Field(default=None, alias="indicatorType")
     interpretation: StrictStr = Field(description="interpretation of the indicator values")
@@ -133,7 +133,7 @@ class IndicatorPOSTInputType(BaseModel):
             "characteristicValue": obj.get("characteristicValue"),
             "creationType": obj.get("creationType"),
             "datasetName": obj.get("datasetName"),
-            "defaultClassificationMapping": DefaultClassificationMappingType.from_dict(obj["defaultClassificationMapping"]) if obj.get("defaultClassificationMapping") is not None else None,
+            "defaultClassificationMapping": AbstractClassificationMappingType.from_dict(obj["defaultClassificationMapping"]) if obj.get("defaultClassificationMapping") is not None else None,
             "displayOrder": obj.get("displayOrder"),
             "indicatorType": obj.get("indicatorType"),
             "interpretation": obj.get("interpretation"),
