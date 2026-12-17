@@ -41,7 +41,10 @@ __all__ = [
     "ApiKeyError",
     "ApiAttributeError",
     "ApiException",
+    "AbstractClassificationMappingType",
     "AdminRoleType",
+    "CategoricalMappingType",
+    "ClassificationTypeEnum",
     "ColorType",
     "CommonMetadataType",
     "CreationTypeEnum",
@@ -54,11 +57,14 @@ __all__ = [
     "GeoresourceReferenceType",
     "GroupAdminRolesPUTInputType",
     "GroupAdminRolesType",
+    "IndicatorError",
     "IndicatorMetadataPATCHInputType",
     "IndicatorOverviewType",
     "IndicatorPATCHDisplayOrderInputType",
     "IndicatorPOSTInputType",
+    "IndicatorPOSTInputTypeCategoricalValueMapping",
     "IndicatorPOSTInputTypeIndicatorValues",
+    "IndicatorPOSTInputTypeNumericalValueMapping",
     "IndicatorPOSTInputTypeRefrencesToGeoresources",
     "IndicatorPOSTInputTypeRefrencesToOtherIndicators",
     "IndicatorPOSTInputTypeValueMapping",
@@ -67,6 +73,11 @@ __all__ = [
     "IndicatorReferenceType",
     "IndicatorSpatialUnitJoinItem",
     "IndicatorTypeEnum",
+    "IndicatorValidationError",
+    "IndicatorValidationErrorViolationsInner",
+    "IndicatorValueTypeEnum",
+    "InlineObject",
+    "InlineObject1",
     "LastModificationOverviewType",
     "OgcServicesType",
     "OrganizationalUnitInputType",
@@ -84,10 +95,45 @@ __all__ = [
     "PermissionOverviewType",
     "PermissionResourceType",
     "PoiMarkerStyleEnum",
+    "PrivateResultCodeBindingInput",
+    "PrivateResultError",
+    "PrivateResultQueryParametersInput",
+    "PrivateResultSelectorInput",
+    "PrivateResultSelectorInputNot",
+    "PrivateResultSelectorInputNotAnyOf",
+    "PrivateResultSelectorInputNotAnyOf1",
+    "PrivateResultSelectorInputNotAnyOf2",
+    "PrivateResultSelectorInputNotAnyOf3",
+    "PrivateResultSelectorInputNotAnyOf4",
+    "PrivateResultSelectorInputNotAnyOf5",
+    "PrivateResultSelectorInputNotAnyOfParameters",
+    "PrivateResultSourceInput",
+    "PrivateResultSourceInputDate",
+    "PrivateResultSourceInputNot",
+    "PrivateResultSourceInputNotAnyOf",
+    "PrivateResultSourceInputNotAnyOf1",
+    "PrivateResultSourceInputNotAnyOf10",
+    "PrivateResultSourceInputNotAnyOf11",
+    "PrivateResultSourceInputNotAnyOf12",
+    "PrivateResultSourceInputNotAnyOf12Selector",
+    "PrivateResultSourceInputNotAnyOf2",
+    "PrivateResultSourceInputNotAnyOf3",
+    "PrivateResultSourceInputNotAnyOf4",
+    "PrivateResultSourceInputNotAnyOf5",
+    "PrivateResultSourceInputNotAnyOf6",
+    "PrivateResultSourceInputNotAnyOf7",
+    "PrivateResultSourceInputNotAnyOf7Selector",
+    "PrivateResultSourceInputNotAnyOf8",
+    "PrivateResultSourceInputNotAnyOf8Selector",
+    "PrivateResultSourceInputNotAnyOf9",
+    "PrivateResultTargetTimeInput",
+    "PrivateResultUsedRecordInput",
+    "PrivateResultWriteInput",
     "ProcessInputType",
     "ProcessScriptOverviewType",
     "ProcessScriptPOSTInputType",
     "ProcessScriptPUTInputType",
+    "QualitativeClassificationMappingType",
     "RegionalReferenceValueType",
     "ResourceFilterType",
     "ResourceType",
@@ -134,7 +180,10 @@ from openapi_client.exceptions import ApiAttributeError as ApiAttributeError
 from openapi_client.exceptions import ApiException as ApiException
 
 # import models into sdk package
+from openapi_client.models.abstract_classification_mapping_type import AbstractClassificationMappingType as AbstractClassificationMappingType
 from openapi_client.models.admin_role_type import AdminRoleType as AdminRoleType
+from openapi_client.models.categorical_mapping_type import CategoricalMappingType as CategoricalMappingType
+from openapi_client.models.classification_type_enum import ClassificationTypeEnum as ClassificationTypeEnum
 from openapi_client.models.color_type import ColorType as ColorType
 from openapi_client.models.common_metadata_type import CommonMetadataType as CommonMetadataType
 from openapi_client.models.creation_type_enum import CreationTypeEnum as CreationTypeEnum
@@ -147,11 +196,14 @@ from openapi_client.models.georesource_put_input_type import GeoresourcePUTInput
 from openapi_client.models.georesource_reference_type import GeoresourceReferenceType as GeoresourceReferenceType
 from openapi_client.models.group_admin_roles_put_input_type import GroupAdminRolesPUTInputType as GroupAdminRolesPUTInputType
 from openapi_client.models.group_admin_roles_type import GroupAdminRolesType as GroupAdminRolesType
+from openapi_client.models.indicator_error import IndicatorError as IndicatorError
 from openapi_client.models.indicator_metadata_patch_input_type import IndicatorMetadataPATCHInputType as IndicatorMetadataPATCHInputType
 from openapi_client.models.indicator_overview_type import IndicatorOverviewType as IndicatorOverviewType
 from openapi_client.models.indicator_patch_display_order_input_type import IndicatorPATCHDisplayOrderInputType as IndicatorPATCHDisplayOrderInputType
 from openapi_client.models.indicator_post_input_type import IndicatorPOSTInputType as IndicatorPOSTInputType
+from openapi_client.models.indicator_post_input_type_categorical_value_mapping import IndicatorPOSTInputTypeCategoricalValueMapping as IndicatorPOSTInputTypeCategoricalValueMapping
 from openapi_client.models.indicator_post_input_type_indicator_values import IndicatorPOSTInputTypeIndicatorValues as IndicatorPOSTInputTypeIndicatorValues
+from openapi_client.models.indicator_post_input_type_numerical_value_mapping import IndicatorPOSTInputTypeNumericalValueMapping as IndicatorPOSTInputTypeNumericalValueMapping
 from openapi_client.models.indicator_post_input_type_refrences_to_georesources import IndicatorPOSTInputTypeRefrencesToGeoresources as IndicatorPOSTInputTypeRefrencesToGeoresources
 from openapi_client.models.indicator_post_input_type_refrences_to_other_indicators import IndicatorPOSTInputTypeRefrencesToOtherIndicators as IndicatorPOSTInputTypeRefrencesToOtherIndicators
 from openapi_client.models.indicator_post_input_type_value_mapping import IndicatorPOSTInputTypeValueMapping as IndicatorPOSTInputTypeValueMapping
@@ -160,6 +212,11 @@ from openapi_client.models.indicator_properties_without_geom_type import Indicat
 from openapi_client.models.indicator_reference_type import IndicatorReferenceType as IndicatorReferenceType
 from openapi_client.models.indicator_spatial_unit_join_item import IndicatorSpatialUnitJoinItem as IndicatorSpatialUnitJoinItem
 from openapi_client.models.indicator_type_enum import IndicatorTypeEnum as IndicatorTypeEnum
+from openapi_client.models.indicator_validation_error import IndicatorValidationError as IndicatorValidationError
+from openapi_client.models.indicator_validation_error_violations_inner import IndicatorValidationErrorViolationsInner as IndicatorValidationErrorViolationsInner
+from openapi_client.models.indicator_value_type_enum import IndicatorValueTypeEnum as IndicatorValueTypeEnum
+from openapi_client.models.inline_object import InlineObject as InlineObject
+from openapi_client.models.inline_object1 import InlineObject1 as InlineObject1
 from openapi_client.models.last_modification_overview_type import LastModificationOverviewType as LastModificationOverviewType
 from openapi_client.models.ogc_services_type import OgcServicesType as OgcServicesType
 from openapi_client.models.organizational_unit_input_type import OrganizationalUnitInputType as OrganizationalUnitInputType
@@ -177,10 +234,45 @@ from openapi_client.models.permission_level_type import PermissionLevelType as P
 from openapi_client.models.permission_overview_type import PermissionOverviewType as PermissionOverviewType
 from openapi_client.models.permission_resource_type import PermissionResourceType as PermissionResourceType
 from openapi_client.models.poi_marker_style_enum import PoiMarkerStyleEnum as PoiMarkerStyleEnum
+from openapi_client.models.private_result_code_binding_input import PrivateResultCodeBindingInput as PrivateResultCodeBindingInput
+from openapi_client.models.private_result_error import PrivateResultError as PrivateResultError
+from openapi_client.models.private_result_query_parameters_input import PrivateResultQueryParametersInput as PrivateResultQueryParametersInput
+from openapi_client.models.private_result_selector_input import PrivateResultSelectorInput as PrivateResultSelectorInput
+from openapi_client.models.private_result_selector_input_not import PrivateResultSelectorInputNot as PrivateResultSelectorInputNot
+from openapi_client.models.private_result_selector_input_not_any_of import PrivateResultSelectorInputNotAnyOf as PrivateResultSelectorInputNotAnyOf
+from openapi_client.models.private_result_selector_input_not_any_of1 import PrivateResultSelectorInputNotAnyOf1 as PrivateResultSelectorInputNotAnyOf1
+from openapi_client.models.private_result_selector_input_not_any_of2 import PrivateResultSelectorInputNotAnyOf2 as PrivateResultSelectorInputNotAnyOf2
+from openapi_client.models.private_result_selector_input_not_any_of3 import PrivateResultSelectorInputNotAnyOf3 as PrivateResultSelectorInputNotAnyOf3
+from openapi_client.models.private_result_selector_input_not_any_of4 import PrivateResultSelectorInputNotAnyOf4 as PrivateResultSelectorInputNotAnyOf4
+from openapi_client.models.private_result_selector_input_not_any_of5 import PrivateResultSelectorInputNotAnyOf5 as PrivateResultSelectorInputNotAnyOf5
+from openapi_client.models.private_result_selector_input_not_any_of_parameters import PrivateResultSelectorInputNotAnyOfParameters as PrivateResultSelectorInputNotAnyOfParameters
+from openapi_client.models.private_result_source_input import PrivateResultSourceInput as PrivateResultSourceInput
+from openapi_client.models.private_result_source_input_date import PrivateResultSourceInputDate as PrivateResultSourceInputDate
+from openapi_client.models.private_result_source_input_not import PrivateResultSourceInputNot as PrivateResultSourceInputNot
+from openapi_client.models.private_result_source_input_not_any_of import PrivateResultSourceInputNotAnyOf as PrivateResultSourceInputNotAnyOf
+from openapi_client.models.private_result_source_input_not_any_of1 import PrivateResultSourceInputNotAnyOf1 as PrivateResultSourceInputNotAnyOf1
+from openapi_client.models.private_result_source_input_not_any_of10 import PrivateResultSourceInputNotAnyOf10 as PrivateResultSourceInputNotAnyOf10
+from openapi_client.models.private_result_source_input_not_any_of11 import PrivateResultSourceInputNotAnyOf11 as PrivateResultSourceInputNotAnyOf11
+from openapi_client.models.private_result_source_input_not_any_of12 import PrivateResultSourceInputNotAnyOf12 as PrivateResultSourceInputNotAnyOf12
+from openapi_client.models.private_result_source_input_not_any_of12_selector import PrivateResultSourceInputNotAnyOf12Selector as PrivateResultSourceInputNotAnyOf12Selector
+from openapi_client.models.private_result_source_input_not_any_of2 import PrivateResultSourceInputNotAnyOf2 as PrivateResultSourceInputNotAnyOf2
+from openapi_client.models.private_result_source_input_not_any_of3 import PrivateResultSourceInputNotAnyOf3 as PrivateResultSourceInputNotAnyOf3
+from openapi_client.models.private_result_source_input_not_any_of4 import PrivateResultSourceInputNotAnyOf4 as PrivateResultSourceInputNotAnyOf4
+from openapi_client.models.private_result_source_input_not_any_of5 import PrivateResultSourceInputNotAnyOf5 as PrivateResultSourceInputNotAnyOf5
+from openapi_client.models.private_result_source_input_not_any_of6 import PrivateResultSourceInputNotAnyOf6 as PrivateResultSourceInputNotAnyOf6
+from openapi_client.models.private_result_source_input_not_any_of7 import PrivateResultSourceInputNotAnyOf7 as PrivateResultSourceInputNotAnyOf7
+from openapi_client.models.private_result_source_input_not_any_of7_selector import PrivateResultSourceInputNotAnyOf7Selector as PrivateResultSourceInputNotAnyOf7Selector
+from openapi_client.models.private_result_source_input_not_any_of8 import PrivateResultSourceInputNotAnyOf8 as PrivateResultSourceInputNotAnyOf8
+from openapi_client.models.private_result_source_input_not_any_of8_selector import PrivateResultSourceInputNotAnyOf8Selector as PrivateResultSourceInputNotAnyOf8Selector
+from openapi_client.models.private_result_source_input_not_any_of9 import PrivateResultSourceInputNotAnyOf9 as PrivateResultSourceInputNotAnyOf9
+from openapi_client.models.private_result_target_time_input import PrivateResultTargetTimeInput as PrivateResultTargetTimeInput
+from openapi_client.models.private_result_used_record_input import PrivateResultUsedRecordInput as PrivateResultUsedRecordInput
+from openapi_client.models.private_result_write_input import PrivateResultWriteInput as PrivateResultWriteInput
 from openapi_client.models.process_input_type import ProcessInputType as ProcessInputType
 from openapi_client.models.process_script_overview_type import ProcessScriptOverviewType as ProcessScriptOverviewType
 from openapi_client.models.process_script_post_input_type import ProcessScriptPOSTInputType as ProcessScriptPOSTInputType
 from openapi_client.models.process_script_put_input_type import ProcessScriptPUTInputType as ProcessScriptPUTInputType
+from openapi_client.models.qualitative_classification_mapping_type import QualitativeClassificationMappingType as QualitativeClassificationMappingType
 from openapi_client.models.regional_reference_value_type import RegionalReferenceValueType as RegionalReferenceValueType
 from openapi_client.models.resource_filter_type import ResourceFilterType as ResourceFilterType
 from openapi_client.models.resource_type import ResourceType as ResourceType
